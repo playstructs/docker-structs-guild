@@ -88,6 +88,19 @@ A repeating failure at height 1,907,566 mentioning a missing transfer recipient
 requires a PG image that supports the historical empty recipient. Retrying the
 same binary or skipping the block cannot complete the ledger.
 
+Both database initialization and auto-migration follow the latest schema on
+`main` by default. To use the schema packaged with a paired database image,
+set `STRUCTS_PG_MIGRATION_MODE=pinned` and keep `STRUCTS_PG_BRANCH=origin`.
+`STRUCTS_PG_MIGRATION_TARGET` limits both services to a named Sqitch change.
+For v0.24.0, hold the old writer at the previous schema target
+`role-structs-webapp-20261201-player-objective-state` until the writer stops.
+Confirm the running migrator has the hold before publishing to main.
+
+The writer uses `SYNC_STATE_STATEMENT_TIMEOUT=60s` while streaming and
+`SYNC_STATE_BULK_STATEMENT_TIMEOUT=5m` during catch-up. With the v0.24.0
+writer, testnet block 4,796,000 runs separately with the longer timeout.
+Each timeout applies to one SQL statement.
+
 Catch-up defaults to `SYNC_PARALLELISM=8` concurrent block fetches and
 `SYNC_STATE_BULK_WINDOW=500` blocks per transaction. Set these in `.env` and run
 `docker compose up -d --no-deps structs-sync-state` to apply them and resume
