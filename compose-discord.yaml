@@ -72,7 +72,8 @@ services:
       - pgdata:/var/lib/postgresql/
       - pgetc:/etc/postgresql/
     ports:
-      - ${DIRECT_POSTGRES_PORT}:5432
+      # Keep the legacy dynamically assigned host port when unset.
+      - "${DIRECT_POSTGRES_PORT:-127.0.0.1:}:5432"
     restart: on-failure
     depends_on:
       structs-pg-init:

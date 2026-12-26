@@ -30,6 +30,23 @@ For the optional admin SPA, set `CONTROL_SOURCE` to a structs-control checkout
 and add `COMPOSE_PROFILES=control` to `.env`. This also includes the admin SPA
 in subsequent start and stop commands.
 
+## PostgreSQL host access on install and upgrade
+
+New installs publish PostgreSQL on `127.0.0.1:5432`. Guild services still use
+`structs-pg:5432` on the Compose network. Before recreating an existing server,
+check `DIRECT_POSTGRES_PORT` and the merged `structs-pg.ports` in
+`docker compose config` locally. Keep that output private.
+
+* Unset or empty values now bind to loopback. The default stack uses port 5432.
+  The legacy Discord stack keeps its dynamically assigned port.
+* A bare number, including `5432` in older `.env` files, retains Docker's
+  previous binding and can publish on every interface. For host-only access,
+  change it to `127.0.0.1:5432` or substitute your existing port.
+* Explicit `IP:port` values keep their binding. If remote clients previously
+  relied on the default, configure the intended private interface and port
+  before upgrading. Restrict database authentication and network access first.
+  The stock image trusts some database roles over TLS.
+
 ## Upgrade an existing database to v0.22
 
 1. Record the current indexed height and the image versions. Stage compatible

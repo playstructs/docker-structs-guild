@@ -67,7 +67,7 @@ services:
       - pgdata:/var/lib/postgresql/
       - pgetc:/etc/postgresql/
     ports:
-      - ${DIRECT_POSTGRES_PORT:-5432}:5432
+      - "${DIRECT_POSTGRES_PORT:-127.0.0.1:5432}:5432"
     restart: on-failure
     stop_grace_period: 120s
     deploy:
